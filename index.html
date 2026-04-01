@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>연애 스타일 테스트</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #ffeef2;
+      text-align: center;
+      padding: 20px;
+    }
+    .card {
+      background: white;
+      padding: 20px;
+      border-radius: 20px;
+      max-width: 500px;
+      margin: auto;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+    }
+    button {
+      display: block;
+      margin: 10px auto;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 10px;
+      background: #ff6b81;
+      color: white;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #ff4757;
+    }
+  </style>
+</head>
+<body>
+
+<div class="card" id="app">
+  <h2 id="question">시작하기 버튼을 눌러주세요</h2>
+  <div id="answers"></div>
+  <button onclick="startQuiz()">시작하기</button>
+</div>
+
+<script>
+const questions = [
+  {
+    q: "연인과 데이트할 때 나는?",
+    a: [
+      { text: "계획적으로 움직인다", type: "planner" },
+      { text: "즉흥적으로 즐긴다", type: "free" }
+    ]
+  },
+  {
+    q: "연락 스타일은?",
+    a: [
+      { text: "자주 연락해야 안심", type: "affection" },
+      { text: "적당한 거리 유지", type: "independent" }
+    ]
+  },
+  {
+    q: "갈등이 생기면?",
+    a: [
+      { text: "바로 풀고 싶다", type: "affection" },
+      { text: "시간 두고 생각", type: "independent" }
+    ]
+  },
+  {
+    q: "데이트 선호는?",
+    a: [
+      { text: "로맨틱한 분위기", type: "affection" },
+      { text: "편한 친구 같은 느낌", type: "free" }
+    ]
+  },
+  {
+    q: "연애에서 가장 중요한 것은?",
+    a: [
+      { text: "안정감", type: "planner" },
+      { text: "자유로움", type: "free" }
+    ]
+  }
+];
+
+let current = 0;
+let score = {
+  planner: 0,
+  free: 0,
+  affection: 0,
+  independent: 0
+};
+
+function startQuiz() {
+  current = 0;
+  score = { planner:0, free:0, affection:0, independent:0 };
+  showQuestion();
+}
+
+function showQuestion() {
+  const q = questions[current];
+  document.getElementById('question').innerText = q.q;
+  const answersDiv = document.getElementById('answers');
+  answersDiv.innerHTML = '';
+
+  q.a.forEach(answer => {
+    const btn = document.createElement('button');
+    btn.innerText = answer.text;
+    btn.onclick = () => selectAnswer(answer.type);
+    answersDiv.appendChild(btn);
+  });
+}
+
+function selectAnswer(type) {
+  score[type]++;
+  current++;
+
+  if (current < questions.length) {
+    showQuestion();
+  } else {
+    showResult();
+  }
+}
+
+function showResult() {
+  let result = Object.keys(score).reduce((a, b) => score[a] > score[b] ? a : b);
+
+  let description = "";
+  let match = "";
+
+  if (result === "planner") {
+    description = "당신은 안정적이고 계획적인 연애를 선호합니다.";
+    match = "자유로운 스타일";
+  } else if (result === "free") {
+    description = "당신은 자유롭고 즉흥적인 연애를 좋아합니다.";
+    match = "안정적인 스타일";
+  } else if (result === "affection") {
+    description = "당신은 애정 표현이 많은 따뜻한 스타일입니다.";
+    match = "차분하고 독립적인 스타일";
+  } else {
+    description = "당신은 독립적이고 여유로운 연애를 선호합니다.";
+    match = "애정 표현이 많은 스타일";
+  }
+
+  document.getElementById('question').innerHTML = `\n    <h2>결과 🎉</h2>\n    <p>${description}</p>\n    <p><strong>잘 맞는 스타일: ${match}</strong></p>\n  `;
+  document.getElementById('answers').innerHTML = '<button onclick="startQuiz()">다시하기</button>';
+}
+</script>
+
+</body>
+</html>
